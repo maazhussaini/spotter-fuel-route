@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ trip.start.resolved }} → {{ trip.finish.resolved }} · fuel plan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; display: flex; height: 100vh; }
+    #map { flex: 1; }
+    aside { width: 340px; overflow-y: auto; padding: 16px; box-sizing: border-box; border-left: 1px solid #ddd; }
+    h1 { font-size: 17px; margin: 0 0 4px; }
+    .total { font-size: 26px; font-weight: 700; margin: 12px 0 2px; }
+    .muted { color: #666; font-size: 13px; }
+    ol { padding-left: 18px; } li { margin-bottom: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <h1>{{ trip.start.resolved }} → {{ trip.finish.resolved }}</h1>
+  <div class="muted">{{ trip.route.distance_miles }} mi · {{ trip.route.duration_hours }} h driving</div>
+  <div class="total">${{ trip.summary.total_fuel_cost }}</div>
+  <div class="muted">{{ trip.summary.total_gallons }} gal at {{ trip.assumptions.miles_per_gallon }} mpg ·
+    {{ trip.summary.number_of_stops }} stop(s) · {{ trip.assumptions.vehicle_range_miles }} mi range</div>
+  <ol>
+    {% for s in trip.fuel_stops %}
+    <li><strong>{{ s.name }}</strong><br>
+      {{ s.city }}, {{ s.state }} · mile {{ s.route_mile }}<br>
+      ${{ s.price_per_gallon }}/gal · {{ s.gallons }} gal · <strong>${{ s.cost }}</strong></li>
+    {% endfor %}
+  </ol>
+</aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{{ trip|json_script:"trip-data" }}
+<script>
+  const trip = JSON.parse(document.getElementById('trip-data').textContent);
+  const line = L.geoJSON(trip.route.geojson, { style: { color: '#2563eb', weight: 5 } });
+  // Set the view before adding vector layers; Leaflet cannot project them otherwise.
+  const map = L.map('map').fitBounds(line.getBounds(), { padding: [30, 30] });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  line.addTo(map);
+  L.marker([trip.start.lat, trip.start.lon]).addTo(map).bindPopup('Start: ' + trip.start.resolved);
+  L.marker([trip.finish.lat, trip.finish.lon]).addTo(map).bindPopup('Finish: ' + trip.finish.resolved);
+  trip.fuel_stops.forEach(s => {
+    const popup = document.createElement('div');
+    popup.innerHTML = '<b></b><br><span></span>';
+    popup.querySelector('b').textContent = `${s.stop}. ${s.name}`;
+    popup.querySelector('span').textContent =
+      `${s.city}, ${s.state} · $${s.price_per_gallon}/gal · ${s.gallons} gal · $${s.cost}`;
+    L.circleMarker([s.lat, s.lon], { radius: 9, color: '#16a34a', fillOpacity: 0.9 })
+      .addTo(map).bindPopup(popup);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+db.sqlite3
+.env
+.DS_Store
+# Raw Census downloads; the processed files in routing/data/ are committed.
+data/raw/

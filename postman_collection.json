@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "Fuel Route API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base", "value": "http://127.0.0.1:8000" }],
+  "item": [
+    {
+      "name": "Dallas -> Los Angeles (GET)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/route/?start=Dallas, TX&finish=Los Angeles, CA",
+          "host": ["{{base}}"],
+          "path": ["api", "route", ""],
+          "query": [
+            { "key": "start", "value": "Dallas, TX" },
+            { "key": "finish", "value": "Los Angeles, CA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "New York -> Miami (POST)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Miami, FL\"\n}" },
+        "url": { "raw": "{{base}}/api/route/", "host": ["{{base}}"], "path": ["api", "route", ""] }
+      }
+    },
+    {
+      "name": "Seattle -> Boston (coast to coast)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/route/?start=Seattle, WA&finish=Boston, MA",
+          "host": ["{{base}}"],
+          "path": ["api", "route", ""],
+          "query": [
+            { "key": "start", "value": "Seattle, WA" },
+            { "key": "finish", "value": "Boston, MA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Coordinates input",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/route/?start=41.8781,-87.6298&finish=39.7392,-104.9903",
+          "host": ["{{base}}"],
+          "path": ["api", "route", ""],
+          "query": [
+            { "key": "start", "value": "41.8781,-87.6298" },
+            { "key": "finish", "value": "39.7392,-104.9903" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error: outside the USA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/route/?start=48.85,2.35&finish=Dallas, TX",
+          "host": ["{{base}}"],
+          "path": ["api", "route", ""],
+          "query": [
+            { "key": "start", "value": "48.85,2.35" },
+            { "key": "finish", "value": "Dallas, TX" }
+          ]
+        }
+      }
+    }
+  ]
+}
