@@ -38,8 +38,11 @@
   const line = L.geoJSON(trip.route.geojson, { style: { color: '#2563eb', weight: 5 } });
   // Set the view before adding vector layers; Leaflet cannot project them otherwise.
   const map = L.map('map').fitBounds(line.getBounds(), { padding: [30, 30] });
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'
+  // Esri's public street basemap: no API key needed. OpenStreetMap's volunteer
+  // tile servers block apps served from localhost, so they are not used here.
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri &mdash; Sources: Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS'
   }).addTo(map);
   line.addTo(map);
   L.marker([trip.start.lat, trip.start.lon]).addTo(map).bindPopup('Start: ' + trip.start.resolved);

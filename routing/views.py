@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.cache import add_never_cache_headers
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -61,4 +62,6 @@ class TripMapView(APIView):
         payload, error = _plan(request.query_params)
         if error:
             return error
-        return render(request, "routing/map.html", {"trip": payload})
+        response = render(request, "routing/map.html", {"trip": payload})
+        add_never_cache_headers(response)
+        return response

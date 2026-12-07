@@ -65,7 +65,7 @@ Response (trimmed):
 
 ### `GET /api/route/map/?start=...&finish=...`
 
-The same trip as an HTML page: a Leaflet/OpenStreetMap map with the route, the fuel stops and a cost summary.
+The same trip as an HTML page: a Leaflet map (Esri street basemap, no API key) with the route, the fuel stops and a cost summary.
 It reuses the cached result, so opening it after an API call makes no external calls.
 
 Errors: `400` for bad or non-US input, `422` when part of the route has no station within range, `502` if the routing service is down.
