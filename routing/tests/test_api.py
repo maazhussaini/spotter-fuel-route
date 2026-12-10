@@ -41,6 +41,7 @@ def fake_osrm(*args, **kwargs):
 @pytest.fixture(autouse=True)
 def clear_cache():
     cache.clear()
+    router.osrm_breaker.reset()
 
 
 def test_polyline_round_trip():

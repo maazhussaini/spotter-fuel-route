@@ -107,7 +107,7 @@ def plan_fuel_stops(
         M = W + levels * cost_per_mile[i]
         # Suffix minimum of M and where it is attained.
         suffix_min = np.minimum.accumulate(M[::-1])[::-1]
-        suffix_arg = _suffix_argmin(M)
+        suffix_arg = _suffix_argmin(M, suffix_min)
         stop_cost = stop_penalty + suffix_min - levels * cost_per_mile[i]
         take_stop = stop_cost < W
         V = np.where(take_stop, stop_cost, W)
@@ -140,9 +140,10 @@ def plan_fuel_stops(
     return plan
 
 
-def _suffix_argmin(a: np.ndarray) -> np.ndarray:
+def _suffix_argmin(a: np.ndarray, suffix_min: np.ndarray | None = None) -> np.ndarray:
     """For each index f, the smallest g >= f where a[g] equals min(a[f:])."""
-    suffix_min = np.minimum.accumulate(a[::-1])[::-1]
+    if suffix_min is None:
+        suffix_min = np.minimum.accumulate(a[::-1])[::-1]
     idx = np.arange(len(a))
     # g is a "record" if it attains the minimum of everything from g onwards; the
     # answer for f is the first record at or after f.
